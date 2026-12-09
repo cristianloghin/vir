@@ -246,3 +246,8 @@ body {
   padding: 16px;
   color: #fca5a5;
 }
+
+.scroller {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(22, 78, 208) transparent;
+}

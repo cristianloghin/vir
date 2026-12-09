@@ -11,7 +11,7 @@ export interface DataProviderInterface<TData = unknown, TSelected = TData> {
     items: ListItem<TData>[],
     isLoading: boolean,
     isRefetching: boolean,
-    error: Error | null
+    error: Error | null,
   ) => void;
   updateSelector: (selector: SelectorFunction<TData, TSelected> | null) => void;
   getOrderedIds: () => string[];
@@ -31,7 +31,7 @@ export interface DataProviderInterface<TData = unknown, TSelected = TData> {
 export type NormalizeFunction<TData> = (data: TData[]) => ListItem<TData>[];
 
 export type SelectorFunction<TData, TSelected = TData> = (
-  allItems: ListItem<TData>[]
+  allItems: ListItem<TData>[],
 ) => ListItem<TSelected>[];
 
 export interface DataProviderOptions<TData, TSelected = TData> {
@@ -96,6 +96,10 @@ export interface VirtualizedListConfig {
    * where an empty gutter would read as a layout bug. Read once, when the
    * list is created. */
   scrollbar?: "stable" | "auto";
+  /** A class that is applied to the scrolling region.
+   * Used to customize the visual style of the scrollbar
+   */
+  scrollerClass?: string;
 }
 
 /** Options for the imperative scroll actions. */
@@ -118,13 +122,13 @@ export type ItemContentState<TContent = unknown> =
 
 // Type guards for content state
 export const isPlaceholderContent = (
-  content: any
+  content: any,
 ): content is PlaceholderContent => {
   return content && content.__isPlaceholder === true;
 };
 
 export const isRealContent = <TContent>(
-  content: ItemContentState<TContent>
+  content: ItemContentState<TContent>,
 ): content is TContent => {
   return !isPlaceholderContent(content);
 };

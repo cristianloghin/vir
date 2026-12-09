@@ -1,10 +1,10 @@
-import { useState } from "react";
 import {
   VirtualizedList,
   isRealContent,
   useDataProvider,
   type VirtualizedItemComponent,
 } from "@mikrostack/vir";
+import { useState } from "react";
 import { makeRows, normalizeRows, type Row } from "./data";
 
 const rows = makeRows(200);
@@ -22,7 +22,10 @@ const Item: VirtualizedItemComponent<Row> = ({ content, index }) => {
 
 export function StripedRows() {
   const [reversed, setReversed] = useState(false);
-  const provider = useDataProvider(reversed ? reversedRows : rows, normalizeRows);
+  const provider = useDataProvider(
+    reversed ? reversedRows : rows,
+    normalizeRows,
+  );
   return (
     <>
       <div className="toolbar">
@@ -40,7 +43,7 @@ export function StripedRows() {
           dataProvider={provider}
           ItemComponent={Item}
           style={{ height: "100%" }}
-          config={{ defaultItemHeight: 40 }}
+          config={{ defaultItemHeight: 40, scrollerClass: "scroller" }}
         />
       </div>
     </>

@@ -12,19 +12,19 @@ import {
   useRef,
 } from "react";
 import { createPortal } from "react-dom";
-import { VirtualizedItem } from "./VirtualizedItem";
-import {
-  VirtualizedListConfig,
-  VirtualizedListHandle,
-  VirtualizedItemComponent,
-  DataProviderInterface,
-} from "../types";
 import { useVirtualizedList } from "../hooks/useVirtualizedList";
 import {
   ContextStore,
-  VirtualizedListContext,
   createContextStore,
+  VirtualizedListContext,
 } from "../hooks/useVirtualizedListContext";
+import {
+  DataProviderInterface,
+  VirtualizedItemComponent,
+  VirtualizedListConfig,
+  VirtualizedListHandle,
+} from "../types";
+import { VirtualizedItem } from "./VirtualizedItem";
 
 interface VirtualizedListProps<
   TData = unknown,
@@ -80,11 +80,10 @@ export const VirtualizedList = memo(
       state,
     } = useVirtualizedList(dataProvider, config, scrollContainerRef);
 
-    useImperativeHandle(
-      apiRef,
-      () => ({ scrollToItem, scrollToTop }),
-      [scrollToItem, scrollToTop]
-    );
+    useImperativeHandle(apiRef, () => ({ scrollToItem, scrollToTop }), [
+      scrollToItem,
+      scrollToTop,
+    ]);
 
     // What the button gets: no arguments, so wiring it straight to `onClick`
     // can't pass the click event along as scroll options.
@@ -96,7 +95,7 @@ export const VirtualizedList = memo(
     // effect so subscribers (re-rendered synchronously by
     // useSyncExternalStore) see the new value before paint.
     const contextStoreRef = useRef<ContextStore<TContext | undefined> | null>(
-      null
+      null,
     );
     if (!contextStoreRef.current) {
       contextStoreRef.current = createContextStore(context);
@@ -151,19 +150,20 @@ export const VirtualizedList = memo(
 
     const defaultNoDataComponent = useMemo(
       () => <div>No items to display</div>,
-      []
+      [],
     );
 
     const DefaultErrorComponent = useMemo(
-      () => ({ error }: { error: Error }) => (
-        <div>
-          <div style={{ fontWeight: "bold", marginBottom: "8px" }}>
-            Error loading data
+      () =>
+        ({ error }: { error: Error }) => (
+          <div>
+            <div style={{ fontWeight: "bold", marginBottom: "8px" }}>
+              Error loading data
+            </div>
+            <div>{error.message}</div>
           </div>
-          <div>{error.message}</div>
-        </div>
-      ),
-      []
+        ),
+      [],
     );
 
     // Show error state when there's an error and no items
@@ -276,14 +276,18 @@ export const VirtualizedList = memo(
           {/* Scrolling is handled by the listener ScrollContainer.init attaches
               (rAF-throttled); a React onScroll here would process every event
               twice */}
-          <div ref={containerRef} style={containerStyle}>
+          <div
+            ref={containerRef}
+            className={config?.scrollerClass}
+            style={containerStyle}
+          >
             {innerContent}
           </div>
           {renderScrollButton()}
         </div>
       </VirtualizedListContext.Provider>
     );
-  }
+  },
 ) as <TData, TTransformed = TData, TContext = unknown>(
-  props: VirtualizedListProps<TData, TTransformed, TContext>
+  props: VirtualizedListProps<TData, TTransformed, TContext>,
 ) => JSX.Element;
